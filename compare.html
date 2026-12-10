@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare screenshots — compare-shot</title>
+  <link rel="stylesheet" href="compare.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="compare-shot"><span>↔</span> compare-shot</a>
+    <div class="summary">
+      <div><span class="summary-label">BASE</span><strong id="base-url">Loading…</strong><small id="base-size"></small></div>
+      <div class="summary-arrow" aria-hidden="true">→</div>
+      <div><span class="summary-label">TARGET</span><strong id="target-url">Loading…</strong><small id="target-size"></small></div>
+    </div>
+    <div class="metrics"><strong id="diff-percent">—</strong><span>pixels changed</span><strong id="region-count">—</strong><span>changed regions</span></div>
+  </header>
+  <main>
+    <section id="empty-state" class="empty-state" hidden>
+      <h1>Two screenshots are needed</h1><p>Capture a Base and Target page from the extension popup before opening this comparison.</p>
+    </section>
+    <div id="compare-app" hidden>
+      <nav class="toolbar" aria-label="Comparison controls">
+        <div class="mode-tabs">
+          <button data-mode="overlay" class="mode active" type="button">Diff Overlay</button>
+          <button data-mode="side" class="mode" type="button">Side-by-Side</button>
+          <button data-mode="split" class="mode" type="button">Split Slider</button>
+        </div>
+        <label class="outline-option"><input id="show-regions" type="checkbox" checked> Region outlines</label>
+        <button id="export" class="export" type="button">Export diff PNG</button>
+      </nav>
+      <section id="settings" class="settings">
+        <label class="control"><span>Threshold <b id="threshold-value">0.10</b></span><input id="threshold" type="range" min="0" max="0.5" step="0.01" value="0.1"></label>
+        <label class="check-option"><input id="ignore-aa" type="checkbox" checked> Ignore antialiasing</label>
+        <label class="check-option"><input id="highlight" type="checkbox" checked> Highlight differences</label>
+      </section>
+      <section id="split-settings" class="settings" hidden>
+        <label class="control"><span>Target opacity <b id="opacity-value">50%</b></span><input id="opacity" type="range" min="0" max="100" value="50"></label>
+        <label class="control"><span>Split position <b id="split-value">50%</b></span><input id="split-position" type="range" min="0" max="100" value="50"></label>
+      </section>
+      <div id="warning" class="warning" hidden></div>
+      <div id="side-views" class="side-views" hidden></div>
+      <div id="stage-scroll" class="stage-scroll">
+        <div id="stage" class="stage">
+          <canvas id="base-canvas"></canvas>
+          <canvas id="target-canvas"></canvas>
+          <canvas id="diff-canvas"></canvas>
+          <div id="region-layer" class="region-layer"></div>
+          <div id="split-handle" class="split-handle" aria-label="Drag to compare screenshots" role="slider" tabindex="0"></div>
+        </div>
+      </div>
+      <section class="region-panel"><h2>Changed regions <span id="region-total"></span></h2><div id="region-list" class="region-list"></div></section>
+    </div>
+  </main>
+  <script type="module" src="compare.js"></script>
+</body>
+</html>

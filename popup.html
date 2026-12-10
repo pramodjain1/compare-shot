@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>compare-shot</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">↔</div>
+      <div><h1>compare-shot</h1><p>Visual regression, kept local.</p></div>
+      <button id="reset" class="reset" type="button" hidden>Reset</button>
+    </header>
+    <div id="error" class="error" role="alert" hidden></div>
+    <section class="capture-card" aria-labelledby="base-title">
+      <div class="card-heading"><span class="slot-number">01</span><div><h2 id="base-title">Base</h2><p>Reference screenshot</p></div></div>
+      <div id="base-content" class="card-content"></div>
+      <button id="capture-base" class="capture-button" type="button">Capture Base</button>
+    </section>
+    <section class="capture-card" aria-labelledby="target-title">
+      <div class="card-heading"><span class="slot-number">02</span><div><h2 id="target-title">Target</h2><p>Page to compare against Base</p></div></div>
+      <div id="target-content" class="card-content"></div>
+      <button id="capture-target" class="capture-button" type="button">Capture Target</button>
+    </section>
+    <button id="compare" class="compare-button" type="button" hidden>Compare screenshots <span aria-hidden="true">→</span></button>
+    <footer>All screenshots stay in this browser.</footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
