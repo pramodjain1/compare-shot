@@ -21,7 +21,8 @@ The toolbar popup remembers captures and capture progress when closed and reopen
 ## Comparison controls
 
 - **Diff Overlay** highlights changed pixels. Adjust the color threshold or include antialiased edge changes.
-- **Side-by-Side** shows Base, Target, and Diff with synchronized scrolling.
+- **Side-by-Side** opens by default and shows Base, Target, and Diff with synchronized scrolling.
+- **Fit to screen** is enabled by default to fit screenshots to each view's width. Turn it off for 100% pixel size; tall pages remain vertically scrollable.
 - **Split Slider** overlays the screenshots and lets you adjust the split position and Target opacity.
 - The changed-region list jumps to detected areas; toggle region outlines on or off.
 - **Export diff PNG** saves the current diff image to your downloads.

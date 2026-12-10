@@ -11,7 +11,7 @@ const sideViews = $("#side-views");
 const stageScroll = $("#stage-scroll");
 let images;
 let comparison;
-let mode = "overlay";
+let mode = "side";
 let splitPosition = 50;
 
 function setCanvas(canvasElement, width, height, imageData) {
@@ -127,17 +127,32 @@ function renderRegionList() {
 }
 
 function jumpToRegion(region) {
+  const activeCanvas = mode === "side"
+    ? sideViews.querySelector(".side-view-scroll canvas")
+    : canvas;
+  const scale = activeCanvas ? parseFloat(activeCanvas.style.width) / comparison.width : 1;
   if (mode === "side") {
     document.querySelectorAll(".side-view-scroll").forEach(view => {
-      view.scrollTo({ top: Math.max(0, region.y - 100), left: Math.max(0, region.x - 100), behavior: "smooth" });
+      view.scrollTo({
+        top: Math.max(0, region.y * scale - 100),
+        left: Math.max(0, region.x * scale - 100),
+        behavior: "smooth"
+      });
     });
   } else {
-    stageScroll.scrollTo({ top: Math.max(0, region.y - 100), left: Math.max(0, region.x - 100), behavior: "smooth" });
+    stageScroll.scrollTo({
+      top: Math.max(0, region.y * scale - 100),
+      left: Math.max(0, region.x * scale - 100),
+      behavior: "smooth"
+    });
   }
 }
 
 function renderSideViews() {
   sideViews.replaceChildren();
+  const columnCount = getComputedStyle(sideViews).gridTemplateColumns.trim().split(/\s+/).length;
+  const panelWidth = (sideViews.clientWidth - (columnCount - 1) * 10) / columnCount;
+  const scale = $("#fit-to-screen").checked ? Math.min(1, Math.max(1, panelWidth - 2) / comparison.width) : 1;
   const panels = [
     ["Base", images.base],
     ["Target", images.target],
@@ -159,18 +174,20 @@ function renderSideViews() {
     const view = document.createElement("canvas");
     view.width = comparison.width;
     view.height = comparison.height;
-    view.style.width = `${comparison.width}px`;
-    view.style.height = `${comparison.height}px`;
+    view.style.width = `${comparison.width * scale}px`;
+    view.style.height = `${comparison.height * scale}px`;
     view.getContext("2d").drawImage(source, 0, 0);
     wrapper.append(view);
+    wrapper.style.width = `${comparison.width * scale}px`;
+    wrapper.style.height = `${comparison.height * scale}px`;
     if (title === "Diff" && $("#show-regions").checked) {
       for (const region of comparison.regions) {
         const outline = document.createElement("div");
         outline.className = "region-box";
-        outline.style.left = `${region.x}px`;
-        outline.style.top = `${region.y}px`;
-        outline.style.width = `${region.width}px`;
-        outline.style.height = `${region.height}px`;
+        outline.style.left = `${region.x * scale}px`;
+        outline.style.top = `${region.y * scale}px`;
+        outline.style.width = `${region.width * scale}px`;
+        outline.style.height = `${region.height * scale}px`;
         wrapper.append(outline);
       }
     }
@@ -207,7 +224,34 @@ function applyMode() {
   targetCanvas.style.clipPath = mode === "split" ? `inset(0 ${100 - splitPosition}% 0 0)` : "none";
   $("#split-handle").hidden = mode !== "split";
   $("#split-handle").style.left = `${splitPosition}%`;
+  applyScale();
   if (side) renderSideViews();
+}
+
+function applyScale() {
+  if (!comparison) return;
+  let scale = 1;
+  if ($("#fit-to-screen").checked) {
+    if (mode === "side" && !sideViews.hidden) {
+      const columns = getComputedStyle(sideViews).gridTemplateColumns.trim().split(/\s+/).length;
+      const panelWidth = (sideViews.clientWidth - (columns - 1) * 10) / columns;
+      scale = Math.min(1, Math.max(1, panelWidth - 2) / comparison.width);
+    } else {
+      scale = Math.min(1, Math.max(1, stageScroll.clientWidth - 2) / comparison.width);
+    }
+  }
+  const width = comparison.width * scale;
+  const height = comparison.height * scale;
+  for (const imageCanvas of [canvas, targetCanvas, diffCanvas]) {
+    imageCanvas.style.width = `${width}px`;
+    imageCanvas.style.height = `${height}px`;
+  }
+  stage.style.width = `${width}px`;
+  stage.style.height = `${height}px`;
+  regionLayer.style.width = `${comparison.width}px`;
+  regionLayer.style.height = `${comparison.height}px`;
+  regionLayer.style.transform = `scale(${scale})`;
+  regionLayer.style.transformOrigin = "top left";
 }
 
 async function updateDiff() {
@@ -243,14 +287,13 @@ async function updateDiff() {
   setCanvas(canvas, width, height, base.canvas.getContext("2d").getImageData(0, 0, width, height));
   setCanvas(targetCanvas, width, height, target.canvas.getContext("2d").getImageData(0, 0, width, height));
   setCanvas(diffCanvas, width, height, new ImageData(result, width, height));
-  stage.style.width = `${width}px`;
-  stage.style.height = `${height}px`;
   comparison = { width, height, changed, pixels: width * height, regions: createRegions(result, width, height), diff: result };
   $("#diff-percent").textContent = `${((comparison.changed / comparison.pixels) * 100).toFixed(2)}%`;
   $("#region-count").textContent = comparison.regions.length.toLocaleString();
+  applyScale();
   drawRegionOutlines();
   renderRegionList();
-  if (mode === "side") renderSideViews();
+  if (mode === "side" && !sideViews.hidden) renderSideViews();
 }
 
 function syncHeader(record, name) {
@@ -289,6 +332,10 @@ document.querySelectorAll(".mode").forEach(button => button.addEventListener("cl
 $("#threshold").addEventListener("input", updateDiff);
 $("#ignore-aa").addEventListener("change", updateDiff);
 $("#highlight").addEventListener("change", applyMode);
+$("#fit-to-screen").addEventListener("change", () => {
+  applyScale();
+  if (mode === "side") renderSideViews();
+});
 $("#show-regions").addEventListener("change", () => {
   drawRegionOutlines();
   if (mode === "side") renderSideViews();
@@ -343,3 +390,7 @@ $("#export").addEventListener("click", () => {
 });
 
 loadComparison();
+window.addEventListener("resize", () => {
+  applyScale();
+  if (mode === "side" && !sideViews.hidden) renderSideViews();
+});

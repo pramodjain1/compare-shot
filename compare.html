@@ -23,10 +23,11 @@
     <div id="compare-app" hidden>
       <nav class="toolbar" aria-label="Comparison controls">
         <div class="mode-tabs">
-          <button data-mode="overlay" class="mode active" type="button">Diff Overlay</button>
-          <button data-mode="side" class="mode" type="button">Side-by-Side</button>
+          <button data-mode="side" class="mode active" type="button">Side-by-Side</button>
+          <button data-mode="overlay" class="mode" type="button">Diff Overlay</button>
           <button data-mode="split" class="mode" type="button">Split Slider</button>
         </div>
+        <label class="fit-option" title="Fit each screenshot to its view width. Long pages remain vertically scrollable."><input id="fit-to-screen" type="checkbox" checked> Fit to screen</label>
         <label class="outline-option"><input id="show-regions" type="checkbox" checked> Region outlines</label>
         <button id="export" class="export" type="button">Export diff PNG</button>
       </nav>
